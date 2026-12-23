@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="ko" data-offline="1">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data:">
+<title>STEP 뷰어</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<meta name="apple-mobile-web-app-title" content="STEP 뷰어">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="STEP 뷰어">
+<meta property="og:description" content="STEP 조립품 파일을 휴대폰에서 바로 보는 3D 뷰어. 설치·가입 없이 오프라인으로 동작합니다.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="gl"></canvas>
+<svg id="overlay"></svg>
+
+<section id="home">
+  <h1>STEP 뷰어</h1>
+  <p class="sub">어셈블리 STEP(.stp/.step) · 파일은 기기 안에서만 처리</p>
+  <button id="openBtn" class="primary">STEP 파일 열기</button>
+  <div class="row" id="quality">
+    <span>화질</span>
+    <button data-q="0">빠름</button><button data-q="1">보통</button><button data-q="2">정밀</button>
+  </div>
+  <h2>최근 파일 <small>(다시 열 때는 변환 없이 바로 열립니다)</small></h2>
+  <ul id="recents"></ul>
+  <p class="sub">이 앱은 LGPL 2.1 라이브러리 Open CASCADE Technology를 사용합니다. <button id="licenseBtn" class="link">오픈소스 라이선스</button></p>
+</section>
+
+<header id="top" hidden>
+  <button id="homeBtn">‹ 목록</button>
+  <div id="title"></div>
+  <button id="showAll" hidden>전체표시</button>
+</header>
+
+<aside id="tree" hidden>
+  <div class="tabs">
+    <button id="tabTree" class="on">조립 트리</button>
+    <button id="tabBom">부품 수량</button>
+    <button id="treeClose">✕</button>
+  </div>
+  <input id="search" type="search" placeholder="부품 이름 검색">
+  <div id="treeBody"></div>
+  <button id="csv" hidden>CSV로 저장</button>
+</aside>
+
+<div id="info" hidden>
+  <div id="infoText"></div>
+  <div class="row" id="infoBtns">
+    <button id="actHide">숨기기</button>
+    <button id="actIsolate">단독보기</button>
+    <button id="actGhost">반투명</button>
+    <button id="actZoom">확대</button>
+    <button id="actParent">상위 ↑</button>
+  </div>
+</div>
+
+<div class="panel" id="viewPanel" hidden>
+  <div class="row">
+    <button data-v="iso">등각</button><button data-v="front">정면</button><button data-v="top">평면</button><button data-v="right">우측</button>
+  </div>
+  <div class="row">
+    <button data-v="back">배면</button><button data-v="bottom">저면</button><button data-v="left">좌측</button>
+  </div>
+  <div class="row">
+    <button id="upY" class="on">Y축이 위</button><button id="upZ">Z축이 위</button><button id="edgesBtn" class="on">모서리선</button>
+  </div>
+</div>
+
+<div class="panel" id="sectionPanel" hidden>
+  <div class="row">
+    <button data-ax="0">X</button><button data-ax="1">Y</button><button data-ax="2">Z</button>
+    <button id="secFlip">반전</button><button id="secOff">끄기</button>
+  </div>
+  <input id="secPos" type="range" min="0" max="1000" value="500">
+  <div id="secVal" class="val"></div>
+</div>
+
+<div class="panel" id="explodePanel" hidden>
+  <input id="explode" type="range" min="0" max="1000" value="0">
+  <div class="val">분해도</div>
+</div>
+
+<nav id="bar" hidden>
+  <button id="bTree">트리</button>
+  <button id="bFit">맞춤</button>
+  <button id="bView">뷰</button>
+  <button id="bSection">단면</button>
+  <button id="bExplode">분해</button>
+  <button id="bMeasure">측정</button>
+  <button id="bShot">캡처</button>
+</nav>
+
+<div id="loading" hidden>
+  <div class="spin"></div>
+  <div id="loadMsg">준비 중…</div>
+  <div id="loadTime"></div>
+  <button id="cancel">취소</button>
+</div>
+<div id="license" hidden>
+  <button id="licenseClose">✕ 닫기</button>
+  <pre id="licenseText"></pre>
+</div>
+<div id="toast" hidden></div>
+<script src="app.js"></script>
+</body>
+</html>

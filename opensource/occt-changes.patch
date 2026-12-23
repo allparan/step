@@ -1,0 +1,72 @@
+diff --git a/src/STEPCAFControl/STEPCAFControl_Reader.cxx b/src/STEPCAFControl/STEPCAFControl_Reader.cxx
+index 58845de2..5b7bdc89 100644
+--- a/src/STEPCAFControl/STEPCAFControl_Reader.cxx
++++ b/src/STEPCAFControl/STEPCAFControl_Reader.cxx
+@@ -1546,9 +1546,9 @@ Standard_Boolean STEPCAFControl_Reader::ReadNames(
+           PDS->Definition().ProductDefinitionRelationship();
+         if (PDR.IsNull())
+           continue;
+-        if (PDR->HasDescription() && PDR->Description()->UsefullLength() > 0)
++        if (PDR->HasDescription() && PDR->Description()->Length() > 0)
+           name = PDR->Description();
+-        else if (!PDR->Name().IsNull() && PDR->Name()->UsefullLength() > 0)
++        else if (!PDR->Name().IsNull() && PDR->Name()->Length() > 0)
+           name = PDR->Name();
+         else if (!PDR->Id().IsNull())
+           name = PDR->Id();
+@@ -1575,7 +1575,7 @@ Standard_Boolean STEPCAFControl_Reader::ReadNames(
+         (!PD->Formation().IsNull() ? PD->Formation()->OfProduct() : NULL);
+       if (Prod.IsNull())
+         name = new TCollection_HAsciiString;
+-      else if (!Prod->Name().IsNull() && Prod->Name()->UsefullLength() > 0)
++      else if (!Prod->Name().IsNull() && Prod->Name()->Length() > 0)
+         name = Prod->Name();
+       else if (!Prod->Id().IsNull())
+         name = Prod->Id();
+diff --git a/src/Standard/Standard_ErrorHandler.hxx b/src/Standard/Standard_ErrorHandler.hxx
+index 1eec7475..9f626c45 100644
+--- a/src/Standard/Standard_ErrorHandler.hxx
++++ b/src/Standard/Standard_ErrorHandler.hxx
+@@ -45,7 +45,7 @@
+ //! signal handler, this OCC_CONVERT_SIGNALS is not needed. Note however that
+ //! this requires that compiler option /EHa is used.
+ 
+-#if defined(OCC_CONVERT_SIGNALS)
++#if defined(OCC_CONVERT_SIGNALS) && !defined(__EMSCRIPTEN__)
+ 
+   // Exceptions are raied as usual, signal cause jumps in the nearest
+   // OCC_CATCH_SIGNALS and then thrown as exceptions.
+@@ -152,21 +152,21 @@ public:
+     DEFINE_STANDARD_ALLOC
+ 
+ //! Registers this callback object in the current error handler (if found).
+-#if defined(OCC_CONVERT_SIGNALS)
++#if defined(OCC_CONVERT_SIGNALS) && !defined(__EMSCRIPTEN__)
+     Standard_EXPORT
+ #endif
+       void
+       RegisterCallback();
+ 
+ //! Unregisters this callback object from the error handler.
+-#if defined(OCC_CONVERT_SIGNALS)
++#if defined(OCC_CONVERT_SIGNALS) && !defined(__EMSCRIPTEN__)
+     Standard_EXPORT
+ #endif
+       void
+       UnregisterCallback();
+ 
+ //! Destructor
+-#if defined(OCC_CONVERT_SIGNALS)
++#if defined(OCC_CONVERT_SIGNALS) && !defined(__EMSCRIPTEN__)
+     Standard_EXPORT
+ #endif
+       virtual ~Callback();
+@@ -178,7 +178,7 @@ public:
+ 
+   protected:
+ //! Empty constructor
+-#if defined(OCC_CONVERT_SIGNALS)
++#if defined(OCC_CONVERT_SIGNALS) && !defined(__EMSCRIPTEN__)
+     Standard_EXPORT
+ #endif
+       Callback();
