@@ -1,6 +1,6 @@
 // Offline support for the self-hosted version: everything is cached on first visit.
 // index.html is left out: some hosts redirect it, and a redirected copy cannot answer a navigation.
-const CACHE = 'stepview-895791340';
+const CACHE = 'stepview-1068822909';
 const FILES = ['./', 'style.css', 'app.js', 'converter.worker.js', 'stepconv.js', 'stepconv.wasm', 'sample.stp',
   'licenses.txt', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE)
