@@ -7,7 +7,7 @@ STEP 뷰어의 변환 엔진은 Open CASCADE Technology 7.9.3(LGPL 2.1 + 예외)
 | `occt-7.9.3-modified.tar.xz` | 실제로 사용한 OCCT 소스 (수정 포함) |
 | `occt-changes.patch` | 원본에서 바꾼 부분 |
 | `build-occt.sh`, `build-occt-wasm.sh` | 라이브러리 빌드 스크립트 (Android NDK 27.3 / Emscripten 4.0.23) |
-| `objects-*` | 이 프로그램 쪽 목적 파일 |
+| `objects-*` | 이 프로그램 쪽 목적 파일 (`-pureobom`: 풀어봄 안드로이드 앱) |
 | `relink-android.sh`, `relink-wasm.sh` | 다시 링크하는 명령 |
 
 1. 작업 폴더를 만들고 압축을 푼 뒤 폴더 이름을 `src`로 바꿉니다.
