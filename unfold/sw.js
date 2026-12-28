@@ -1,14 +1,12 @@
-// Offline support for the self-hosted version: everything is cached on first visit.
-// index.html is left out: some hosts redirect it, and a redirected copy cannot answer a navigation.
-const CACHE = 'unfold-3433124462';
-const FILES = ['./', 'style.css', 'app.js', 'converter.worker.js', 'stepconv.js', 'stepconv.wasm', 'sample.stp',
-  'licenses.txt', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'];
+// Everything is in the page itself, so offline use needs only the page and its icon.
+const CACHE = 'unfold-6f589a216406';
+const HOME = new URL('./', self.registration.scope).href;
+// "no-cache" asks the server whether the copy just loaded is current instead of loading it twice.
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE)
-  .then((c) => c.addAll(FILES.map((f) => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
+  .then((c) => c.addAll(['./', 'manifest.webmanifest', 'icon-180.png', 'icon-512.png'].map((f) => new Request(f, { cache: 'no-cache' })))).then(() => self.skipWaiting())));
 self.addEventListener('activate', (e) => e.waitUntil(caches.keys()
   .then((keys) => Promise.all(keys.filter((k) => k.startsWith('unfold-') && k !== CACHE).map((k) => caches.delete(k))))
   .then(() => self.clients.claim())));
-const HOME = new URL('./', self.registration.scope).href;
 self.addEventListener('fetch', (e) => {
   if (e.request.method !== 'GET') return;
   const url = e.request.url.split(/[?#]/)[0];
