@@ -1,5 +1,5 @@
 // Everything is in the page itself, so offline use needs only the page and its icon.
-const CACHE = 'unfold-6f589a216406';
+const CACHE = 'unfold-8c3c50f80a51';
 const HOME = new URL('./', self.registration.scope).href;
 // "no-cache" asks the server whether the copy just loaded is current instead of loading it twice.
 self.addEventListener('install', (e) => e.waitUntil(caches.open(CACHE)
