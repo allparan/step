@@ -18,6 +18,29 @@ async function hashFile(file) {
   return hex(a) + hex(b) + '-' + file.size;
 }
 
+// The CAD kernel asks for a few kB at a time and every request to the browser's file reader is
+// slow. Read 4 MB at once and serve the small requests from that.
+function readInBlocks(fs) {
+  const BLOCK = 4 << 20;
+  const reader = new FileReaderSync();
+  let start = -1, block = null;
+  fs.stream_ops.read = (stream, buffer, offset, length, position) => {
+    const blob = stream.node.contents;
+    let done = 0;
+    while (done < length && position + done < blob.size) {
+      const at = position + done;
+      if (!block || at < start || at >= start + block.length) {
+        start = at - (at % BLOCK);
+        block = new Uint8Array(reader.readAsArrayBuffer(blob.slice(start, start + BLOCK)));
+      }
+      const part = block.subarray(at - start, at - start + length - done);
+      buffer.set(part, offset + done);
+      done += part.length;
+    }
+    return done;
+  };
+}
+
 let job;
 onmessage = async ({ data }) => {
   try {
@@ -29,8 +52,16 @@ onmessage = async ({ data }) => {
       return;
     }
     postMessage({ type: 'progress', text: '변환 엔진 준비 중…' });
-    const m = await createConverter({ wasmBinary: data.wasm, print() {}, printErr() {} });
+    const m = await createConverter({
+      print() {}, printErr() {},
+      // The page compiled the engine already; only an instance of it is made here.
+      instantiateWasm(imports, done) {
+        WebAssembly.instantiate(data.wasm, imports).then((instance) => done(instance, data.wasm), (e) => { throw e; });
+        return {};
+      },
+    });
     // The file is read straight from disk instead of being copied into memory.
+    readInBlocks(m.WORKERFS);
     m.FS.mkdir('/in');
     m.FS.mount(m.WORKERFS, { blobs: [{ name: 'model.stp', data: job.file }] }, '/in');
     const error = m.ccall('convertFile', 'string', ['string', 'string', 'number'], ['/in/model.stp', '/out.stv', job.quality]);
